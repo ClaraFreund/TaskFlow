@@ -1,0 +1,299 @@
+--------------
+-- =============================================================
+--------------
+
+--------------
+-- TaskFlow — TP3 · Parties 3 à 5 : les 10 requêtes demandées
+--------------
+
+--------------
+-- À exécuter après schema.sql et data.sql :
+--------------
+
+--------------
+--   mysql -u root -p taskflow < requetes.sql
+--------------
+
+--------------
+-- Attention : les requêtes 8 à 10 modifient la base. Pour repartir
+--------------
+
+--------------
+-- d'un état propre, ré-exécuter schema.sql puis data.sql.
+--------------
+
+--------------
+-- =============================================================
+--------------
+
+--------------
+-- -------------------------------------------------------------
+--------------
+
+--------------
+-- PARTIE 3 — Requêtes de lecture
+--------------
+
+--------------
+-- -------------------------------------------------------------
+--------------
+
+--------------
+-- 1. Tâches non terminées, de la plus récente à la plus ancienne
+--------------
+
+--------------
+SELECT id, titre, date_creation
+FROM taches
+WHERE terminee = FALSE
+ORDER BY date_creation DESC
+--------------
+
++----+--------------------------+---------------------+
+| id | titre                    | date_creation       |
++----+--------------------------+---------------------+
+|  6 | Préparer la soutenance   | 2026-09-20 09:00:00 |
+| 12 | Rédiger le README        | 2026-09-18 18:00:00 |
+| 11 | Icônes des onglets       | 2026-09-15 11:10:00 |
+| 10 | Tester les requêtes SQL  | 2026-09-12 13:00:00 |
+|  5 | Configurer la navigation | 2026-09-08 16:45:00 |
+|  7 | Tester sur téléphone     | 2026-09-06 15:30:00 |
+|  4 | Écran d'accueil          | 2026-09-05 10:00:00 |
++----+--------------------------+---------------------+
+--------------
+-- 2. Titre de chaque tâche avec le nom de sa catégorie (JOIN)
+--------------
+
+--------------
+--    LEFT JOIN pour garder aussi les tâches sans catégorie (categorie = NULL)
+--------------
+
+--------------
+SELECT t.titre, c.nom AS categorie
+FROM taches t
+LEFT JOIN categories c ON t.categorie_id = c.id
+ORDER BY t.id
+--------------
+
++--------------------------+-----------+
+| titre                    | categorie |
++--------------------------+-----------+
+| Créer la maquette        | Design    |
+| Installer Expo           | Setup     |
+| Composant TacheCard      | Dev       |
+| Écran d'accueil          | Dev       |
+| Configurer la navigation | Dev       |
+| Préparer la soutenance   | Dev       |
+| Tester sur téléphone     | QA        |
+| Choisir la palette       | Design    |
+| Installer MySQL          | Setup     |
+| Tester les requêtes SQL  | QA        |
+| Icônes des onglets       | Design    |
+| Rédiger le README        | NULL      |
++--------------------------+-----------+
+--------------
+-- 3. Titre + catégorie + utilisateur propriétaire (double JOIN)
+--------------
+
+--------------
+SELECT t.titre, c.nom AS categorie, u.nom AS utilisateur
+FROM taches t
+JOIN categories   c ON t.categorie_id   = c.id
+JOIN utilisateurs u ON t.utilisateur_id = u.id
+ORDER BY t.id
+--------------
+
++--------------------------+-----------+--------------+
+| titre                    | categorie | utilisateur  |
++--------------------------+-----------+--------------+
+| Créer la maquette        | Design    | Nabil Rihani |
+| Installer Expo           | Setup     | Nabil Rihani |
+| Composant TacheCard      | Dev       | Nabil Rihani |
+| Écran d'accueil          | Dev       | Nabil Rihani |
+| Configurer la navigation | Dev       | Sara Benali  |
+| Préparer la soutenance   | Dev       | Nabil Rihani |
+| Tester sur téléphone     | QA        | Sara Benali  |
+| Choisir la palette       | Design    | Sara Benali  |
+| Installer MySQL          | Setup     | Sara Benali  |
+| Tester les requêtes SQL  | QA        | Sara Benali  |
+| Icônes des onglets       | Design    | Nabil Rihani |
++--------------------------+-----------+--------------+
+--------------
+-- 4. Tâches dont le titre contient un mot donné (LIKE) — ici « test »
+--------------
+
+--------------
+--    La collation utf8mb4_unicode_ci rend la recherche insensible à la casse et aux accents.
+--------------
+
+--------------
+SELECT id, titre
+FROM taches
+WHERE titre LIKE '%test%'
+--------------
+
++----+--------------------------+
+| id | titre                    |
++----+--------------------------+
+|  7 | Tester sur téléphone     |
+| 10 | Tester les requêtes SQL  |
++----+--------------------------+
+--------------
+-- -------------------------------------------------------------
+--------------
+
+--------------
+-- PARTIE 4 — Requêtes d'agrégation
+--------------
+
+--------------
+-- -------------------------------------------------------------
+--------------
+
+--------------
+-- 5. Nombre total de tâches par catégorie (GROUP BY + COUNT)
+--------------
+
+--------------
+SELECT c.nom AS categorie, COUNT(t.id) AS nombre_taches
+FROM categories c
+LEFT JOIN taches t ON t.categorie_id = c.id
+GROUP BY c.id, c.nom
+ORDER BY nombre_taches DESC
+--------------
+
++-----------+---------------+
+| categorie | nombre_taches |
++-----------+---------------+
+| Dev       |             4 |
+| Design    |             3 |
+| QA        |             2 |
+| Setup     |             2 |
++-----------+---------------+
+--------------
+-- 6. Nombre de tâches par utilisateur
+--------------
+
+--------------
+SELECT u.nom AS utilisateur, COUNT(t.id) AS nombre_taches
+FROM utilisateurs u
+LEFT JOIN taches t ON t.utilisateur_id = u.id
+GROUP BY u.id, u.nom
+ORDER BY nombre_taches DESC
+--------------
+
++--------------+---------------+
+| utilisateur  | nombre_taches |
++--------------+---------------+
+| Nabil Rihani |             6 |
+| Sara Benali  |             6 |
++--------------+---------------+
+--------------
+-- 7. Catégories ayant strictement plus de 2 tâches (HAVING)
+--------------
+
+--------------
+SELECT c.nom, COUNT(*) AS nombre_taches
+FROM taches t
+JOIN categories c ON t.categorie_id = c.id
+GROUP BY c.id, c.nom
+HAVING COUNT(*) > 2
+--------------
+
++--------+---------------+
+| nom    | nombre_taches |
++--------+---------------+
+| Design |             3 |
+| Dev    |             4 |
++--------+---------------+
+--------------
+-- -------------------------------------------------------------
+--------------
+
+--------------
+-- PARTIE 5 — Mises à jour et suppressions
+--------------
+
+--------------
+-- -------------------------------------------------------------
+--------------
+
+--------------
+-- 8. Marquer une tâche précise comme terminée (UPDATE)
+--------------
+
+--------------
+UPDATE taches
+SET terminee = TRUE
+WHERE id = 4                          -- « Écran d'accueil »
+--------------
+
+--------------
+SELECT id, titre, terminee FROM taches WHERE id = 4   -- vérification
+--------------
+
++----+------------------+----------+
+| id | titre            | terminee |
++----+------------------+----------+
+|  4 | Écran d'accueil  |        1 |
++----+------------------+----------+
+--------------
+-- 9. Supprimer une tâche précise (DELETE), en vérifiant d'abord la cible
+--------------
+
+--------------
+SELECT id, titre FROM taches WHERE id = 12            -- doit renvoyer 1 seule ligne
+--------------
+
++----+--------------------+
+| id | titre              |
++----+--------------------+
+| 12 | Rédiger le README  |
++----+--------------------+
+--------------
+DELETE FROM taches
+WHERE id = 12                         -- « Rédiger le README »
+--------------
+
+--------------
+SELECT COUNT(*) AS reste FROM taches WHERE id = 12    -- vérification : 0
+--------------
+
++-------+
+| reste |
++-------+
+|     0 |
++-------+
+--------------
+-- 10. Ajouter une colonne priorite, valeur par défaut 'normale' (ALTER TABLE)
+--------------
+
+--------------
+--     MySQL n'accepte pas ADD COLUMN IF NOT EXISTS : cette requête échoue
+--------------
+
+--------------
+--     si elle est rejouée sans réinitialiser la base.
+--------------
+
+--------------
+ALTER TABLE taches
+ADD COLUMN priorite VARCHAR(20) NOT NULL DEFAULT 'normale'
+--------------
+
+--------------
+DESCRIBE taches                       -- vérification de la nouvelle structure
+--------------
+
++----------------+--------------+------+-----+-------------------+-------------------+
+| Field          | Type         | Null | Key | Default           | Extra             |
++----------------+--------------+------+-----+-------------------+-------------------+
+| id             | int          | NO   | PRI | NULL              | auto_increment    |
+| titre          | varchar(200) | NO   |     | NULL              |                   |
+| description    | text         | YES  |     | NULL              |                   |
+| terminee       | tinyint(1)   | YES  |     | 0                 |                   |
+| date_creation  | datetime     | YES  |     | CURRENT_TIMESTAMP | DEFAULT_GENERATED |
+| utilisateur_id | int          | NO   | MUL | NULL              |                   |
+| categorie_id   | int          | YES  | MUL | NULL              |                   |
+| priorite       | varchar(20)  | NO   |     | normale           |                   |
++----------------+--------------+------+-----+-------------------+-------------------+

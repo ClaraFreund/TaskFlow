@@ -1,121 +1,89 @@
 import TacheCard from "@/components/TacheCard";
-import { ThemedText } from "@/components/themed-text";
-import { ThemedView } from "@/components/themed-view";
-import { useState } from "react";
-import { Button, FlatList, StyleSheet } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-
-const taskList = [
-  {
-    title: "Préparer le projet",
-    id: 1,
-    category: "Travail",
-    description: "Organiser les prochaines étapes du projet.",
-    status: true,
-  },
-  {
-    title: "Préparer le projet 2",
-    id: 2,
-    category: "Travail",
-    description: "Organiser les prochaines étapes du projet.",
-    status: false,
-  },
-  {
-    title: "Préparer le projet 3",
-    id: 3,
-    category: "Travail",
-    description: "Organiser les prochaines étapes du projet.",
-    status: false,
-  },
-  {
-    title: "Préparer le projet 4",
-    id: 4,
-    category: "Travail",
-    description: "Organiser les prochaines étapes du projet.",
-    status: false,
-  },
-  {
-    title: "Préparer le projet 5",
-    id: 5,
-    category: "Travail",
-    description: "Organiser les prochaines étapes du projet.",
-    status: false,
-  },
-];
-const [tasks, setTasks] = useState(taskList);
+import { useTaches } from "@/context/TachesContext";
+import { COULEURS } from "@/styles/couleurs";
+import { router } from "expo-router";
+import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 
 export default function AccueilScreen() {
+  const { taches, basculerTache, supprimerTache } = useTaches();
+  const nbTerminees = taches.filter((t) => t.terminee).length;
+
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
-        <ThemedView style={styles.heroSection}>
-          <ThemedText type="title" style={styles.title}>
-            Bienvenue sur&nbsp;TaskFlow
-          </ThemedText>
-          <ThemedText type="subtitle" style={styles.subtitle}>
-            Liste de vos tâches en cours
-          </ThemedText>
-        </ThemedView>
-        <Button
-          title={"Nouvelle tâche"}
-          onPress={() => {
-            setTasks([
-              ...tasks,
-              {
-                title: "Nouvelle tâche",
-                id: tasks.length + 1,
-                category: "Travail",
-                description: "Description de la nouvelle tâche.",
-                status: false,
-              },
-            ]);
-          }}
+    <FlatList
+      style={styles.liste}
+      contentContainerStyle={styles.contenu}
+      data={taches}
+      keyExtractor={(item) => item.id}
+      renderItem={({ item }) => (
+        <TacheCard
+          titre={item.titre}
+          categorie={item.categorie}
+          terminee={item.terminee}
+          onPress={() =>
+            router.push({
+              pathname: "/detail/[id]",
+              params: { id: item.id, titre: item.titre },
+            })
+          }
+          onBasculer={() => basculerTache(item.id)}
+          onSupprimer={() => supprimerTache(item.id)}
         />
-        <FlatList
-          style={styles.taskList}
-          contentContainerStyle={styles.taskListContent}
-          showsVerticalScrollIndicator={false}
-          data={tasks}
-          keyExtractor={(item) => item.id.toString()}
-          renderItem={({ item }) => <TacheCard task={item} />}
-        />
-      </SafeAreaView>
-    </ThemedView>
+      )}
+      ListHeaderComponent={
+        <View style={styles.entete}>
+          <Text style={styles.sousTitre}>
+            {nbTerminees} terminée{nbTerminees > 1 ? "s" : ""} sur {taches.length}
+          </Text>
+          <Pressable
+            onPress={() => router.push("/ajouter")}
+            style={({ pressed }) => [styles.bouton, pressed && styles.enfonce]}
+          >
+            <Text style={styles.boutonTexte}>+ Nouvelle tâche</Text>
+          </Pressable>
+        </View>
+      }
+      ListEmptyComponent={
+        <Text style={styles.vide}>Aucune tâche pour le moment. Ajoutez-en une !</Text>
+      }
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  liste: {
     flex: 1,
+    backgroundColor: COULEURS.fond,
   },
-  safeArea: {
-    flex: 1,
-    flexDirection: "column",
-    width: "100%",
-    alignSelf: "stretch",
-    paddingHorizontal: 20,
-  },
-  heroSection: {
-    flexShrink: 0,
-    gap: 8,
-    paddingTop: 16,
-    paddingBottom: 20,
-  },
-  title: {
-    fontSize: 32,
-    lineHeight: 38,
-  },
-  subtitle: {
-    fontSize: 16,
-    lineHeight: 22,
-  },
-  taskList: {
-    flex: 1,
-  },
-  taskListContent: {
-    flexDirection: "column",
-    alignItems: "stretch",
+  contenu: {
     gap: 12,
-    paddingBottom: 20,
+    padding: 16,
+  },
+  entete: {
+    gap: 12,
+    marginBottom: 4,
+  },
+  sousTitre: {
+    color: COULEURS.muted,
+    fontSize: 14,
+  },
+  bouton: {
+    alignItems: "center",
+    paddingVertical: 12,
+    borderRadius: 8,
+    backgroundColor: COULEURS.primaire,
+  },
+  enfonce: {
+    opacity: 0.7,
+  },
+  boutonTexte: {
+    color: COULEURS.carte,
+    fontSize: 16,
+    fontWeight: "600",
+  },
+  vide: {
+    marginTop: 32,
+    textAlign: "center",
+    color: COULEURS.muted,
+    fontSize: 15,
   },
 });

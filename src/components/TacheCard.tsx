@@ -1,83 +1,95 @@
 import { COULEURS } from "@/styles/couleurs";
-import React from "react";
-import { Button, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
-export type Task = {
-  title: string;
-  id: number;
-  category: string;
-  description: string;
-  status: boolean; // true for completed, false for not completed
+type TacheCardProps = {
+  titre: string;
+  categorie: string;
+  terminee: boolean;
+  onPress?: () => void; // appui sur la carte (ouvrir le détail)
+  onBasculer?: () => void; // appui sur le statut (terminée / à faire)
+  onSupprimer?: () => void;
 };
 
-export default function TacheCard({ task }: { task: Task }) {
-  const statusText = task.status ? "Terminé" : "À faire";
-  const statusColor = task.status ? COULEURS.muted : COULEURS.accent;
-  const [taskStatus, setTaskStatus] = React.useState(task.status);
+// Composant entièrement piloté par ses props : aucun state interne
+export default function TacheCard({
+  titre,
+  categorie,
+  terminee,
+  onPress,
+  onBasculer,
+  onSupprimer,
+}: TacheCardProps) {
   return (
-    <View style={styles.card}>
-      <View style={styles.header}>
-        <Text style={styles.titre}>{task.title}</Text>
-        <Text style={styles.category}>{task.category}</Text>
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [styles.carte, pressed && styles.enfonce]}
+    >
+      <View style={styles.ligne}>
+        <Text style={[styles.titre, terminee && styles.titreTermine]} numberOfLines={2}>
+          {titre}
+        </Text>
+        <View style={styles.badge}>
+          <Text style={styles.badgeTexte}>{categorie}</Text>
+        </View>
       </View>
-      <Text style={styles.description}>{task.description}</Text>
-      <Button
-        title={statusText}
-        color={statusColor}
-        onPress={() => {
-          setTaskStatus(!taskStatus);
-          task.status = !taskStatus; // Update the task status
-        }}
-      />
-      <Button
-        title={"Supprimer la tâche"}
-        onPress={() => {
-          setTasks([
-            ...tasks,
-            {
-              title: "Nouvelle tâche",
-              id: tasks.length + 1,
-              category: "Travail",
-              description: "Description de la nouvelle tâche.",
-              status: false,
-            },
-          ]);
-        }}
-      />
-    </View>
+
+      <View style={styles.ligne}>
+        <Pressable onPress={onBasculer} hitSlop={8}>
+          <Text style={[styles.statut, { color: terminee ? COULEURS.succes : COULEURS.muted }]}>
+            {terminee ? "✓ Terminée" : "○ À faire"}
+          </Text>
+        </Pressable>
+        {onSupprimer && (
+          <Pressable onPress={onSupprimer} hitSlop={8}>
+            <Text style={styles.supprimer}>Supprimer</Text>
+          </Pressable>
+        )}
+      </View>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    gap: 12,
+  carte: {
+    gap: 8,
     padding: 16,
-    backgroundColor: COULEURS.fond,
+    backgroundColor: COULEURS.carte,
     borderRadius: 12,
   },
-  header: {
+  enfonce: {
+    opacity: 0.7,
+  },
+  ligne: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     gap: 12,
   },
   titre: {
-    color: COULEURS.texte,
-    fontSize: 18,
-    fontWeight: "bold",
     flexShrink: 1,
-  },
-  category: {
-    color: COULEURS.muted,
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: COULEURS.muted,
-    paddingHorizontal: 8,
-    fontSize: 14,
-  },
-  description: {
     color: COULEURS.texte,
     fontSize: 16,
-    lineHeight: 22,
+    fontWeight: "bold",
+  },
+  titreTermine: {
+    color: COULEURS.muted,
+  },
+  badge: {
+    backgroundColor: COULEURS.accent,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 2,
+  },
+  badgeTexte: {
+    color: COULEURS.primaire,
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  statut: {
+    fontSize: 14,
+  },
+  supprimer: {
+    color: COULEURS.danger,
+    fontSize: 14,
   },
 });
