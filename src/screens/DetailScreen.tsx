@@ -1,7 +1,7 @@
 import { useTaches } from "@/context/TachesContext";
 import { COULEURS } from "@/styles/couleurs";
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Button, StyleSheet, Text, View } from "react-native";
 
 export default function DetailScreen() {
   // id et titre transmis par AccueilScreen via les paramètres de navigation
@@ -12,72 +12,44 @@ export default function DetailScreen() {
   const titreAffiche = titre ?? tache?.titre ?? "Tâche";
 
   return (
-    <View style={styles.ecran}>
+    <View style={styles.container}>
       <Stack.Screen options={{ title: titreAffiche }} />
 
       <Text style={styles.titre}>{titreAffiche}</Text>
 
       {tache ? (
         <>
-          <Text style={styles.info}>Catégorie : {tache.categorie}</Text>
-          <Text style={[styles.info, { color: tache.terminee ? COULEURS.succes : COULEURS.muted }]}>
-            {tache.terminee ? "✓ Terminée" : "○ À faire"}
-          </Text>
-          <Pressable
+          <Text style={styles.text}>Catégorie : {tache.categorie}</Text>
+          <Text style={styles.text}>Statut : {tache.terminee ? "Terminé" : "À faire"}</Text>
+          <Button
+            title={tache.terminee ? "Marquer à faire" : "Marquer terminée"}
+            color={tache.terminee ? COULEURS.muted : COULEURS.accent}
             onPress={() => basculerTache(tache.id)}
-            style={({ pressed }) => [styles.bouton, pressed && styles.enfonce]}
-          >
-            <Text style={styles.boutonTexte}>
-              {tache.terminee ? "Marquer à faire" : "Marquer terminée"}
-            </Text>
-          </Pressable>
+          />
         </>
       ) : (
-        <Text style={styles.info}>Cette tâche n&apos;existe plus.</Text>
+        <Text style={styles.text}>Cette tâche n&apos;existe plus.</Text>
       )}
 
-      <Pressable onPress={() => router.back()} hitSlop={8}>
-        <Text style={styles.retour}>Retour</Text>
-      </Pressable>
+      <Button title="Retour" onPress={() => router.back()} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  ecran: {
+  container: {
     flex: 1,
-    gap: 8,
-    padding: 16,
-    backgroundColor: COULEURS.fond,
+    gap: 12,
+    padding: 20,
+    backgroundColor: COULEURS.blanc,
   },
   titre: {
     color: COULEURS.texte,
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: "bold",
   },
-  info: {
+  text: {
     color: COULEURS.texte,
-    fontSize: 15,
-  },
-  bouton: {
-    alignItems: "center",
-    marginTop: 12,
-    paddingVertical: 12,
-    borderRadius: 8,
-    backgroundColor: COULEURS.primaire,
-  },
-  enfonce: {
-    opacity: 0.7,
-  },
-  boutonTexte: {
-    color: COULEURS.carte,
     fontSize: 16,
-    fontWeight: "600",
-  },
-  retour: {
-    marginTop: 8,
-    textAlign: "center",
-    color: COULEURS.muted,
-    fontSize: 15,
   },
 });

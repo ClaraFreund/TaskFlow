@@ -6,7 +6,7 @@ import { SymbolView } from "expo-symbols";
 
 const THEME = {
   ...DefaultTheme,
-  colors: { ...DefaultTheme.colors, background: COULEURS.fond, primary: COULEURS.primaire },
+  colors: { ...DefaultTheme.colors, background: COULEURS.blanc, primary: COULEURS.primaire },
 };
 
 // Tab Navigator racine : onglet "Tâches" (qui contient un Stack) + onglet "Profil"
