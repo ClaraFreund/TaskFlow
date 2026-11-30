@@ -18,6 +18,11 @@ Be sure to be on the same wifi !
 npx expo start --lan --clear
 ```
 
+## Base de données
+
+Lancer : docker start taskflow-mysql
+Arrêter : docker stop taskflow-mysql
+
 In the output, you'll find options to open the app in a
 
 - [development build](https://docs.expo.dev/develop/development-builds/introduction/)
